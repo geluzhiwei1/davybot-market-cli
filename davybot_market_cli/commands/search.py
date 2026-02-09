@@ -33,11 +33,11 @@ def search(query: str, type: str, limit: int, output: str) -> None:
 
     Examples:
 
-        dawi search "web scraping"
+        davy-market search "web scraping"
 
-        dawi search "agent" --type agent
+        davy-market search "agent" --type agent
 
-        dawi search "data processing" --limit 50 --output json
+        davy-market search "data processing" --limit 50 --output json
     """
     with get_api_client() as client:
         try:

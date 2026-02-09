@@ -4,35 +4,118 @@ import click
 import httpx
 import zipfile
 from pathlib import Path
-from ..utils import get_api_client, parse_resource_uri
+from ..utils import get_api_client, parse_resource_uri, parse_extended_resource_uri
+from ..handlers import get_handler, HANDLER_REGISTRY
 
 
 @click.command()
 @click.argument("resource_uri")
 @click.option(
-    "--format", "-f", type=click.Choice(["zip", "python"]), default="zip", help="Download format"
+    "--format", "-f", type=click.Choice(["zip", "python"]), default="zip", help="Download format (marketplace only)"
 )
 @click.option("--output", "-o", type=click.Path(), default=".", help="Output directory")
 @click.option("--dev", is_flag=True, help="Install in development mode")
-def install(resource_uri: str, format: str, output: str, dev: bool) -> None:
-    """Install a resource from the market.
+@click.option("--branch", "-b", type=str, default=None, help="Git branch or tag (git protocol only)")
+@click.option("--timeout", type=int, default=300, help="Download timeout in seconds (HTTP only)")
+def install(resource_uri: str, format: str, output: str, dev: bool, branch: str, timeout: int) -> None:
+    """Install a resource from the market or external sources.
 
     RESOURCE_URI can be:
-    - Full URI: skill://skill-name or agent://agent-name
+
+    \b
+    Marketplace resources:
+    - skill://web-scraper or agent://data-analyst
     - Resource ID: abc123-def456
+
+    \b
+    External protocols (new!):
+    - Local path: skill@/path/to/skill
+    - HTTP/HTTPS: skill@http://server/skill.zip
+    - Git repo: plugin@git@github.com:user/repo.git/path
+    - File protocol: agent@file://server/share/agent
 
     Examples:
 
-        dawi install skill://web-scraper
+        # Install from marketplace
+        davy-market install skill://web-scraper
 
-        dawi install agent://data-analyst --format python
+        # Install from local path
+        davy-market install skill@/home/user/my-skill --output ./skills
 
-        dawi install abc123-def456 --output ./my-skills
+        # Install from HTTP URL
+        davy-market install agent@http://example.com/agent.zip --output ./agents
+
+        # Install from Git repository
+        davy-market install plugin@git@github.com:user/repo.git/plugin_dir
+
+        # Install from Git with specific branch
+        davy-market install skill@git@github.com:user/repo.git --branch main
     """
     output_dir = Path(output)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Parse resource URI
+    # Try extended URI parser first (new protocols)
+    try:
+        parsed = parse_extended_resource_uri(resource_uri)
+
+        # If it's a protocol-based resource, use protocol handler
+        if not parsed.is_marketplace and parsed.protocol:
+            click.echo(f"Installing {parsed.resource_type} from {parsed.protocol} source...")
+            click.echo(f"Source: {parsed.source}")
+
+            try:
+                handler = get_handler(parsed.protocol)
+
+                # Protocol-specific options
+                handler_kwargs = {}
+                if parsed.protocol in ("http", "https"):
+                    handler_kwargs["timeout"] = timeout
+                elif parsed.protocol == "git":
+                    if branch:
+                        handler_kwargs["branch"] = branch
+
+                result = handler.install(
+                    resource_type=parsed.resource_type,
+                    protocol=parsed.protocol,
+                    source=parsed.source,
+                    output_dir=output_dir,
+                    **handler_kwargs,
+                )
+
+                if result.success:
+                    click.echo(
+                        click.style(f"✓ {result.message}", fg="green", bold=True)
+                    )
+                    click.echo(
+                        click.style(f"Installed to: {result.install_path}", fg="green")
+                    )
+                    return
+                else:
+                    click.echo(
+                        click.style(f"✗ Installation failed: {result.message}", fg="red"),
+                        err=True,
+                    )
+                    raise click.Abort()
+
+            except ValueError as e:
+                click.echo(click.style(f"✗ Unsupported protocol: {e}", fg="red"), err=True)
+                click.echo(
+                    f"Supported protocols: {', '.join(HANDLER_REGISTRY.keys())}"
+                )
+                raise click.Abort()
+            except Exception as e:
+                click.echo(
+                    click.style(f"✗ Installation error: {e}", fg="red"),
+                    err=True,
+                )
+                raise click.Abort()
+
+    except Exception as e:
+        # If extended parsing fails, fall back to legacy format
+        click.echo(f"Note: {e}")
+        click.echo("Falling back to marketplace format...")
+
+    # Legacy marketplace format (backward compatibility)
     resource_type, resource_id = parse_resource_uri(resource_uri)
 
     if resource_type is None:

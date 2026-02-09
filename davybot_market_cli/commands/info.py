@@ -21,11 +21,11 @@ def info(resource_uri: str, output: str, similar: bool) -> None:
 
     Examples:
 
-        dawi info skill://web-scraper
+        davy-market info skill://web-scraper
 
-        dawi info abc123-def456
+        davy-market info abc123-def456
 
-        dawi info agent://data-analyst --similar
+        davy-market info agent://data-analyst --similar
     """
     # Parse resource URI
     resource_type, resource_id = parse_resource_uri(resource_uri)
@@ -87,9 +87,9 @@ def info(resource_uri: str, output: str, similar: bool) -> None:
                     click.echo()
 
                 click.echo(click.style("Installation:", bold=True))
-                click.echo(f"  dawi install {resource_type}://{resource['name']}")
+                click.echo(f"  davy-market install {resource_type}://{resource['name']}")
                 click.echo("  # or by ID:")
-                click.echo(f"  dawi install {resource_id}")
+                click.echo(f"  davy-market install {resource_id}")
                 click.echo()
 
                 # Show similar resources if requested

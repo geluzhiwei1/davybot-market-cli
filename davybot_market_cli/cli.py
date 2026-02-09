@@ -4,7 +4,7 @@ import click
 import sys
 import httpx
 
-from .commands import search, install, publish, info
+from .commands import search, install, publish, info, plugin
 from .exit_codes import (
     ERROR_API_UNHEALTHY,
     ERROR_NETWORK,
@@ -17,7 +17,7 @@ from .exit_codes import (
 @click.option(
     "--api-url", envvar="DAVYBOT_API_URL", help="API URL (default: http://localhost:8000/api/v1)"
 )
-@click.version_option(version="0.1.0", prog_name="davy")
+@click.version_option(version="0.1.0", prog_name="davy-market")
 def cli(ctx: click.Context, api_url: str) -> None:
     """DavyBot Market - AI Agent Resources CLI.
 
@@ -26,22 +26,22 @@ def cli(ctx: click.Context, api_url: str) -> None:
 
         \b
         # Search for resources
-        davy search "web scraping"
+        davy-market search "web scraping"
 
         \b
         # Install a resource
-        davy install skill://web-scraper
+        davy-market install skill://web-scraper
 
         \b
         # Get resource information
-        davy info agent://data-analyst
+        davy-market info agent://data-analyst
 
         \b
         # Publish a new resource
-        davy publish skill ./my-skill --name "my-skill" --description "Does cool stuff"
+        davy-market publish skill ./my-skill --name "my-skill" --description "Does cool stuff"
 
     \b
-    Note: 'dawei' is also available as an alias for 'davy'.
+    Note: 'dawei-market' is also available as an alias for 'davy-market'.
     """
     ctx.ensure_object(dict)
     ctx.obj["api_url"] = api_url
@@ -88,6 +88,7 @@ cli.add_command(search.search)
 cli.add_command(install.install)
 cli.add_command(publish.publish)
 cli.add_command(info.info)
+cli.add_command(plugin.plugin)
 
 
 def main() -> None:

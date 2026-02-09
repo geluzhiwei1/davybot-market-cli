@@ -29,11 +29,11 @@ def publish(
 
     Examples:
 
-        dawi publish skill ./my-skill --name "web-scraper" --description "Scrapes web data"
+        davy-market publish skill ./my-skill --name "web-scraper" --description "Scrapes web data"
 
-        dawi publish agent ./my-agent --name "data-analyst" --author "John Doe" --tag data --tag ml
+        davy-market publish agent ./my-agent --name "data-analyst" --author "John Doe" --tag data --tag ml
 
-        dawi publish skill ./skill --name "my-skill" --metadata metadata.json
+        davy-market publish skill ./skill --name "my-skill" --metadata metadata.json
     """
     path_obj = Path(path)
 
