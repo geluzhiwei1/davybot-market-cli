@@ -13,11 +13,12 @@ dependencies = [
     "rich>=13.6.0",
     "questionary>=2.0.1",
     "pydantic>=2.0.0",
+    "gitpython>=3.1.40",
 ]
 
 [project.scripts]
-davy = "davybot_market_cli.cli:cli"
-dawei = "davybot_market_cli.cli:cli"
+davy-market = "davybot_market_cli.cli:cli"
+dawei-market = "davybot_market_cli.cli:cli"
 
 [project.optional-dependencies]
 dev = [
