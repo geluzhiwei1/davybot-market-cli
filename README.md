@@ -17,68 +17,112 @@ pip install -e .
 
 ## CLI Usage
 
-> **Note:** The CLI is available as both `davy` (primary command) and `dawei` (alias). Both commands work identically.
+> **Note:** The CLI is available as both `davy-market` (primary command) and `dawei-market` (alias). Both commands work identically.
 
 ### Search Resources
 
 ```bash
 # Search all resources
-davy search "web scraping"
+davy-market search "web scraping"
 
 # Filter by type
-davy search "agent" --type agent
+davy-market search "agent" --type agent
 
 # Limit results
-davy search "data" --limit 50
+davy-market search "data" --limit 50
 
 # JSON output
-davy search "ml" --output json
+davy-market search "ml" --output json
 ```
 
 ### Install Resources
 
 ```bash
-# Install a skill
-davy install skill://web-scraper
+# Install from marketplace
+davy-market install skill://web-scraper
 
 # Install to specific directory
-davy install agent://data-analyst --output ./my-agents
+davy-market install agent://data-analyst --output ./my-agents
 
 # Install by ID
-davy install abc123-def456
+davy-market install abc123-def456
 ```
+
+#### External Protocol Support
+
+The CLI supports multiple installation protocols beyond the marketplace:
+
+```bash
+# Local filesystem path
+davy-market install skill@/path/to/skill --output ./my-skills
+
+# HTTP/HTTPS URL (downloads and extracts zip files)
+davy-market install skill@http://server_url/skill.zip --output ./skills
+davy-market install agent@https://example.com/agent.zip
+
+# Git repository (clones and installs)
+davy-market install plugin@git@github.com:user/repo.git/plugin_dir --output ./plugins
+
+# Git repository with specific branch
+davy-market install skill@git@github.com:user/repo.git --branch main
+
+# File protocol (local or network file shares)
+davy-market install agent@file://server/share/agent_dir --output ./agents
+```
+
+**Protocol Examples:**
+
+```bash
+# Official marketplace
+davy-market install skill@skill_full_path --output ./skills
+
+# Download from HTTP server
+davy-market install skill@http://server_url/skill.zip --output ./skills
+
+# Network file share
+davy-market install agent@file://server_url/agent_dir --output ./agents
+
+# Git repository with subdirectory
+davy-market install plugin@git@github.com:geluzhiwei1/yinghuo-openlabel.git/plugin_dir --output ./plugins
+```
+
+**Supported Protocols:**
+- `local` - Local filesystem paths
+- `http`/`https` - Download from web servers
+- `git` - Clone from Git repositories
+- `file` - File protocol for network shares
 
 ### Publish Resources
 
 ```bash
 # Publish a skill
-davy publish skill ./my-skill --name "web-scraper" --description "Scrapes web data"
+davy-market publish skill ./my-skill --name "web-scraper" --description "Scrapes web data"
 
 # Publish with tags
-davy publish agent ./my-agent --name "data-analyst" --tag data --tag ml
+davy-market publish agent ./my-agent --name "data-analyst" --tag data --tag ml
 
 # Publish with metadata
-davy publish skill ./skill --name "my-skill" --metadata metadata.json
+davy-market publish skill ./skill --name "my-skill" --metadata metadata.json
 ```
 
 ### View Resource Info
 
 ```bash
 # Get resource details
-davy info skill://web-scraper
+davy-market info skill://web-scraper
 
 # Show similar resources
-davy info agent://data-analyst --similar
+davy-market info agent://data-analyst --similar
 
 # JSON output
-davy info abc123-def456 --output json
+davy-market info abc123-def456 --output json
 ```
 
 ### Health Check
 
 ```bash
 # Check API status
-davy health
+davy-market health
 ```
 
 ## Python SDK Usage
@@ -200,13 +244,13 @@ client = DavybotMarketClient(verify_ssl=False)
 
 | Command | Description |
 |---------|-------------|
-| `davy search QUERY` | Search for resources |
-| `davy install RESOURCE_URI` | Install a resource |
-| `davy publish TYPE PATH` | Publish a new resource |
-| `davy info RESOURCE_URI` | View resource details |
-| `davy health` | Check API health |
-| `davy --help` | Show help message |
-| `davybot --version` | Show version |
+| `davy-market search QUERY` | Search for resources |
+| `davy-market install RESOURCE_URI` | Install a resource |
+| `davy-market publish TYPE PATH` | Publish a new resource |
+| `davy-market info RESOURCE_URI` | View resource details |
+| `davy-market health` | Check API health |
+| `davy-market --help` | Show help message |
+| `davy-market --version` | Show version |
 
 ## Examples
 
@@ -214,13 +258,13 @@ client = DavybotMarketClient(verify_ssl=False)
 
 ```bash
 # Search for a skill
-davy search "web scraper" --type skill
+davy-market search "web scraper" --type skill
 
 # View details
-davy info skill://web-scraper
+davy-market info skill://web-scraper
 
 # Install
-davy install skill://web-scraper
+davy-market install skill://web-scraper
 ```
 
 ### Publishing a New Skill
@@ -238,7 +282,7 @@ def execute(input_data):
 EOF
 
 # Publish to market
-davy publish skill . --name "my-skill" --description "My awesome skill"
+davy-market publish skill . --name "my-skill" --description "My awesome skill"
 ```
 
 ### Python SDK Integration
