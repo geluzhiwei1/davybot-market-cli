@@ -1,6 +1,6 @@
 [project]
 name = "davybot-market-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "CLI and SDK for DavyBot Market - AI Agent Resources"
 authors = [
     {name = "DavyBot Market Team"}
