@@ -11,44 +11,40 @@ from ..exceptions import NotFoundError, ValidationError, APIError, DavybotMarket
 @click.option(
     "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
 )
-@click.option("--similar", "-s", is_flag=True, help="Show similar resources")
-def info(resource_uri: str, output: str, similar: bool) -> None:
+def info(resource_uri: str, output: str) -> None:
     """Show detailed information about a resource.
 
-    RESOURCE_URI can be:
-    - Full URI: skill://skill-name or agent://agent-name
-    - Resource ID: abc123-def456
+    RESOURCE_URI must be a full resource ID:
+    - skill://github.com/user/repo/skill-name
+    - agent://davybot.com/team-name/agent-name
+    - mcp://server/mcp-server-name
+    - knowledge://org/knowledge-base-name
 
     Examples:
 
-        davy-market info skill://web-scraper
+        davy-market info skill://github.com/anthropics/skills/skills/webapp-testing
 
-        davy-market info abc123-def456
-
-        davy-market info agent://data-analyst --similar
+        davy-market info agent://davybot.com/patent-team --output json
     """
     # Parse resource URI
     resource_type, resource_id = parse_resource_uri(resource_uri)
 
     if resource_type is None:
-        # Try to find by name
-        click.echo(f"Searching for resource: {resource_id}...")
-        with get_api_client() as client:
-            try:
-                search_result = client.search(resource_id, limit=1)
-                results = search_result.get("results", [])
-                if results:
-                    resource = results[0]
-                    resource_type = resource["type"]
-                    resource_id = resource["id"]
-                else:
-                    click.echo(
-                        click.style(f"Resource '{resource_id}' not found.", fg="red"), err=True
-                    )
-                    raise click.Abort()
-            except httpx.HTTPError as e:
-                click.echo(click.style(f"Error: {e}", fg="red"), err=True)
-                raise click.Abort()
+        # Require full resource URI format
+        click.echo(
+            click.style(
+                f"Invalid resource URI format: '{resource_uri}'\n\n"
+                f"Please use one of the following formats:\n"
+                f"  - skill://<resource-id>\n"
+                f"  - agent://<resource-id>\n"
+                f"  - mcp://<resource-id>\n"
+                f"  - knowledge://<resource-id>\n\n"
+                f"Example: skill://github.com/user/repo/skill-name",
+                fg="red",
+            ),
+            err=True,
+        )
+        raise click.Abort()
 
     with get_api_client() as client:
         try:
@@ -91,23 +87,6 @@ def info(resource_uri: str, output: str, similar: bool) -> None:
                 click.echo("  # or by ID:")
                 click.echo(f"  davy-market install {resource_id}")
                 click.echo()
-
-                # Show similar resources if requested
-                if similar:
-                    click.echo(click.style("Similar Resources:", bold=True))
-                    try:
-                        similar_result = client.get_similar(resource_id, limit=5)
-                        similar_resources = similar_result.get("results", [])
-
-                        if similar_resources:
-                            for i, sim in enumerate(similar_resources, 1):
-                                click.echo(
-                                    f"{i}. {sim['name']} ({sim['type']}) - {sim['rating']:.1f}★"
-                                )
-                        else:
-                            click.echo("  No similar resources found.")
-                    except httpx.HTTPError:
-                        click.echo("  Could not fetch similar resources.")
 
         except NotFoundError:
             click.echo(click.style("Error: Resource not found", fg="red"), err=True)

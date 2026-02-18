@@ -4,6 +4,19 @@ Unified CLI and Python SDK for DavyBot Market - AI Agent Resources.
 
 ## Installation
 
+### Using uv (Recommended)
+
+```bash
+# Install from source
+cd davybot-market-cli
+uv sync
+
+# Run CLI
+uv run python -m davybot_market_cli.cli --help
+```
+
+### Using pip
+
 ```bash
 pip install davybot-market-cli
 ```
@@ -13,6 +26,23 @@ Or install from source:
 ```bash
 cd davybot-market-cli
 pip install -e .
+```
+
+## Configuration
+
+### Environment Variables
+
+- `DAVYBOT_API_URL`: API base URL (default: `http://localhost:8000/api/v1`)
+- `DAVYBOT_API_KEY`: API key for authentication
+
+### Example Configuration
+
+```bash
+# For local development
+export DAVYBOT_API_URL="http://localhost:9410/api/v1"
+
+# For production server
+export DAVYBOT_API_URL="http://www.davybot.com/market/api/v1"
 ```
 
 ## CLI Usage
@@ -25,27 +55,48 @@ pip install -e .
 # Search all resources
 davy-market search "web scraping"
 
-# Filter by type
+# Filter by type (skill, agent, mcp, knowledge)
 davy-market search "agent" --type agent
 
 # Limit results
-davy-market search "data" --limit 50
+davy-market search "data" --limit 10
 
 # JSON output
 davy-market search "ml" --output json
 ```
 
+### View Resource Info
+
+```bash
+# Get resource details (must use full resource URI)
+davy-market info skill://github.com/anthropics/skills/skills/webapp-testing
+
+# JSON output
+davy-market info skill://github.com/user/repo/skill-name --output json
+```
+
+**Important:** Resource URIs must use the full format:
+- `skill://<full-resource-id>`
+- `agent://<full-resource-id>`
+- `mcp://<full-resource-id>`
+- `knowledge://<full-resource-id>`
+
+Example full resource IDs:
+- `skill://github.com/anthropics/skills/skills/webapp-testing`
+- `agent://davybot.com/patent-team/patent-engineer`
+- `mcp://github.com/modelcontextprotocol/servers/git`
+
 ### Install Resources
 
 ```bash
-# Install from marketplace
-davy-market install skill://web-scraper
+# Install from marketplace (must use full resource URI)
+davy-market install skill://github.com/anthropics/skills/skills/webapp-testing
 
 # Install to specific directory
-davy-market install agent://data-analyst --output ./my-agents
+davy-market install agent://davybot.com/patent-team --output ./my-agents
 
-# Install by ID
-davy-market install abc123-def456
+# Install by full resource ID
+davy-market install github.com/anthropics/skills/skills/webapp-testing
 ```
 
 #### External Protocol Support
@@ -70,22 +121,6 @@ davy-market install skill@git@github.com:user/repo.git --branch main
 davy-market install agent@file://server/share/agent_dir --output ./agents
 ```
 
-**Protocol Examples:**
-
-```bash
-# Official marketplace
-davy-market install skill@skill_full_path --output ./skills
-
-# Download from HTTP server
-davy-market install skill@http://server_url/skill.zip --output ./skills
-
-# Network file share
-davy-market install agent@file://server_url/agent_dir --output ./agents
-
-# Git repository with subdirectory
-davy-market install plugin@git@github.com:geluzhiwei1/yinghuo-openlabel.git/plugin_dir --output ./plugins
-```
-
 **Supported Protocols:**
 - `local` - Local filesystem paths
 - `http`/`https` - Download from web servers
@@ -105,17 +140,17 @@ davy-market publish agent ./my-agent --name "data-analyst" --tag data --tag ml
 davy-market publish skill ./skill --name "my-skill" --metadata metadata.json
 ```
 
-### View Resource Info
+### Plugin Management
 
 ```bash
-# Get resource details
-davy-market info skill://web-scraper
+# List installed plugins in workspace
+davy-market plugin list --workspace /path/to/workspace
 
-# Show similar resources
-davy-market info agent://data-analyst --similar
+# Filter by type
+davy-market plugin list --workspace /path/to/workspace --type plugin
 
-# JSON output
-davy-market info abc123-def456 --output json
+# Table output format
+davy-market plugin list --workspace /path/to/workspace --output table
 ```
 
 ### Health Check
@@ -217,14 +252,7 @@ with DavybotMarketClient() as client:
     print(f"Average: {avg['average_rating']} ({avg['total_ratings']} ratings)")
 ```
 
-## Configuration
-
-### Environment Variables
-
-- `DAVYBOT_API_URL`: API base URL (default: `http://localhost:8000/api/v1`)
-- `DAVYBOT_API_KEY`: API key for authentication
-
-### Client Options
+## Client Options
 
 ```python
 # Custom API URL
@@ -245,9 +273,10 @@ client = DavybotMarketClient(verify_ssl=False)
 | Command | Description |
 |---------|-------------|
 | `davy-market search QUERY` | Search for resources |
+| `davy-market info RESOURCE_URI` | View resource details |
 | `davy-market install RESOURCE_URI` | Install a resource |
 | `davy-market publish TYPE PATH` | Publish a new resource |
-| `davy-market info RESOURCE_URI` | View resource details |
+| `davy-market plugin list --workspace PATH` | List installed plugins |
 | `davy-market health` | Check API health |
 | `davy-market --help` | Show help message |
 | `davy-market --version` | Show version |
@@ -257,14 +286,17 @@ client = DavybotMarketClient(verify_ssl=False)
 ### Complete CLI Workflow
 
 ```bash
+# Configure API URL
+export DAVYBOT_API_URL="http://www.davybot.com/market/api/v1"
+
 # Search for a skill
-davy-market search "web scraper" --type skill
+davy-market search "web testing" --type skill
 
 # View details
-davy-market info skill://web-scraper
+davy-market info skill://github.com/anthropics/skills/skills/webapp-testing
 
 # Install
-davy-market install skill://web-scraper
+davy-market install skill://github.com/anthropics/skills/skills/webapp-testing --output ./skills
 ```
 
 ### Publishing a New Skill
@@ -307,6 +339,22 @@ def find_and_download_skill(query: str, output_dir: str):
         print(f"Downloaded to {output_dir}")
 ```
 
+### Managing Workspace Plugins
+
+```bash
+# Create a workspace
+mkdir my-workspace && cd my-workspace
+
+# Install a plugin
+davy-market install plugin@git@github.com:user/plugin.git --output .dawei/plugins
+
+# List installed plugins
+davy-market plugin list --workspace . --output json
+
+# List only plugins (not skills/agents)
+davy-market plugin list --workspace . --type plugin
+```
+
 ## Error Handling
 
 ```python
@@ -328,6 +376,39 @@ with DavybotMarketClient() as client:
     except APIError as e:
         print(f"API error: {e}")
 ```
+
+## Common Issues
+
+### Invalid Resource URI Format
+
+If you see this error:
+```
+Invalid resource URI format: 'skill-name'
+
+Please use one of the following formats:
+  - skill://<resource-id>
+  - agent://<resource-id>
+  - mcp://<resource-id>
+  - knowledge://<resource-id>
+```
+
+**Solution:** Always use the full resource ID format:
+```bash
+# ❌ Wrong
+davy-market install skill-name
+
+# ✅ Correct
+davy-market install skill://github.com/user/repo/skill-name
+```
+
+### Finding Resource IDs
+
+Use the `search` command to find full resource IDs:
+```bash
+davy-market search "query" --output json | jq '.results[].id'
+```
+
+Or use the `info` command to copy the installation command from the output.
 
 ## License
 

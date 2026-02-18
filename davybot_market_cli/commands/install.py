@@ -20,15 +20,17 @@ from ..handlers import get_handler, HANDLER_REGISTRY
 def install(resource_uri: str, format: str, output: str, dev: bool, branch: str, timeout: int) -> None:
     """Install a resource from the market or external sources.
 
-    RESOURCE_URI can be:
+    RESOURCE_URI must be in one of the following formats:
 
     \b
-    Marketplace resources:
-    - skill://web-scraper or agent://data-analyst
-    - Resource ID: abc123-def456
+    Marketplace resources (full resource ID required):
+    - skill://github.com/user/repo/skill-name
+    - agent://davybot.com/team-name/agent-name
+    - mcp://server/mcp-server-name
+    - knowledge://org/knowledge-base-name
 
     \b
-    External protocols (new!):
+    External protocols:
     - Local path: skill@/path/to/skill
     - HTTP/HTTPS: skill@http://server/skill.zip
     - Git repo: plugin@git@github.com:user/repo.git/path
@@ -36,8 +38,8 @@ def install(resource_uri: str, format: str, output: str, dev: bool, branch: str,
 
     Examples:
 
-        # Install from marketplace
-        davy-market install skill://web-scraper
+        # Install from marketplace (full resource ID)
+        davy-market install skill://github.com/anthropics/skills/skills/webapp-testing
 
         # Install from local path
         davy-market install skill@/home/user/my-skill --output ./skills
@@ -119,25 +121,22 @@ def install(resource_uri: str, format: str, output: str, dev: bool, branch: str,
     resource_type, resource_id = parse_resource_uri(resource_uri)
 
     if resource_type is None:
-        # Try to find by name
-        click.echo(f"Searching for resource: {resource_id}...")
-        with get_api_client() as client:
-            try:
-                search_result = client.search(resource_id, limit=1)
-                results = search_result.get("results", [])
-                if results:
-                    resource = results[0]
-                    resource_type = resource["type"]
-                    resource_id = resource["id"]
-                    click.echo(f"Found: {resource['name']} ({resource_type})")
-                else:
-                    click.echo(
-                        click.style(f"Resource '{resource_id}' not found.", fg="red"), err=True
-                    )
-                    raise click.Abort()
-            except httpx.HTTPError as e:
-                click.echo(click.style(f"Error searching: {e}", fg="red"), err=True)
-                raise click.Abort()
+        # Require full resource URI format
+        click.echo(
+            click.style(
+                f"Invalid resource URI format: '{resource_uri}'\n\n"
+                f"Please use one of the following formats:\n"
+                f"  - skill://<resource-id>\n"
+                f"  - agent://<resource-id>\n"
+                f"  - mcp://<resource-id>\n"
+                f"  - knowledge://<resource-id>\n"
+                f"  - skill@<protocol>:<source> (for external sources)\n\n"
+                f"Example: skill://github.com/user/repo/skill-name",
+                fg="red",
+            ),
+            err=True,
+        )
+        raise click.Abort()
 
     with get_api_client() as client:
         try:
