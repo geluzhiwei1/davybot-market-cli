@@ -101,24 +101,54 @@ davy-market install github.com/anthropics/skills/skills/webapp-testing
 
 #### External Protocol Support
 
-The CLI supports multiple installation protocols beyond the marketplace:
+The CLI supports multiple installation protocols beyond the marketplace API:
+
+##### Supported Protocols
+
+| Protocol | Format Example | Description |
+|----------|---------------|-------------|
+| **local** | `skill@/path/to/skill` | Local filesystem paths (directories and zip files) |
+| **http** | `skill@http://server/skill.zip` | Download from HTTP servers |
+| **https** | `agent@https://example.com/agent.zip` | Download from HTTPS servers |
+| **git** | `plugin@git@github.com:user/repo.git/dir` | Clone Git repositories |
+| **file** | `agent@file://server/share/agent` | File protocol (network shares) |
+
+##### Usage Examples
 
 ```bash
-# Local filesystem path
-davy-market install skill@/path/to/skill --output ./my-skills
+# Local filesystem (directory or zip)
+davy-market install skill@/path/to/skill --output ./skills
 
-# HTTP/HTTPS URL (downloads and extracts zip files)
+# HTTP download
 davy-market install skill@http://server_url/skill.zip --output ./skills
-davy-market install agent@https://example.com/agent.zip
 
-# Git repository (clones and installs)
+# HTTPS download
+davy-market install agent@https://example.com/agent.zip --output ./agents
+
+# Git repository with subdirectory
 davy-market install plugin@git@github.com:user/repo.git/plugin_dir --output ./plugins
 
 # Git repository with specific branch
 davy-market install skill@git@github.com:user/repo.git --branch main
 
-# File protocol (local or network file shares)
+# Network file share (file:// protocol)
 davy-market install agent@file://server/share/agent_dir --output ./agents
+```
+
+**Protocol Examples:**
+
+```bash
+# Official marketplace
+davy-market install skill@skill_full_path --output ./skills
+
+# Download from HTTP server
+davy-market install skill@http://server_url/skill.zip --output ./skills
+
+# Network file share
+davy-market install agent@file://server_url/agent_dir --output ./agents
+
+# Git repository with subdirectory
+davy-market install plugin@git@github.com:geluzhiwei1/yinghuo-openlabel.git/plugin_dir --output ./plugins
 ```
 
 **Supported Protocols:**
@@ -394,8 +424,6 @@ Please use one of the following formats:
 
 **Solution:** Always use the full resource ID format:
 ```bash
-# ❌ Wrong
-davy-market install skill-name
 
 # ✅ Correct
 davy-market install skill://github.com/user/repo/skill-name
